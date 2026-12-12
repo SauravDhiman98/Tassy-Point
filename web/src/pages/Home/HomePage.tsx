@@ -8,14 +8,18 @@ import CourseCard from '../../components/course/CourseCard'
 import { Users, BookOpen, Video, MessageSquare, ClipboardList, Info } from 'lucide-react'
 import { useTheme } from '../../context/ThemeContext'
 
-const CATEGORIES = [
-  { key: 'UPCATET', logo: '/icons/UPCATET.jpg', emoji: null, label: 'UPCATET' },
-  { key: 'UPSSSC-AGTA', logo: '/icons/UPSSSC.avif', emoji: null, label: 'UPSSSC AGTA' },
-  { key: 'UP CANE SUPERVISOR', logo: '/icons/UPSSSC.avif', emoji: null, label: 'UP Cane Supervisor' },
-  { key: 'IBPS AFO', logo: '/icons/ibps.png', emoji: null, label: 'IBPS AFO' },
-  { key: 'RRB SO(AGRICULTURE OFFICER)', logo: '/icons/ibps.png', emoji: null, label: 'RRB SO (Agri Officer)' },
-  { key: 'NABARD GRADE A', logo: '/icons/NABARD.avif', emoji: null, label: 'NABARD Grade A' },
+const LOGO_FALLBACKS: [string, string][] = [
+  ['upcatet', '/icons/UPCATET.jpg'],
+  ['upsssc', '/icons/UPSSSC.avif'],
+  ['cane', '/icons/UPSSSC.avif'],
+  ['ibps', '/icons/ibps.png'],
+  ['rrb', '/icons/ibps.png'],
+  ['nabard', '/icons/NABARD.avif'],
 ]
+const fallbackLogo = (name: string) => {
+  const n = name.toLowerCase().replace(/[^a-z0-9]/g, '')
+  return LOGO_FALLBACKS.find(([k]) => n.includes(k))?.[1]
+}
 
 const STATS = [
   { icon: Users, value: '100%', label: 'Free Content' },
@@ -101,31 +105,19 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4">
           <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center" style={{ color: text }}>Explore by Exam</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            {CATEGORIES.map(cat => {
-              // Find the corresponding exam from the API to get its internal ID
-              const targetExam = examsData?.find((exam: any) => {
-                const eName = exam.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-                const cKey = cat.key.toLowerCase().replace(/[^a-z0-9]/g, '');
-                const cLabel = cat.label.toLowerCase().replace(/[^a-z0-9]/g, '');
-                
-                return eName.includes(cKey) || cKey.includes(eName) || 
-                       eName.includes(cLabel) || cLabel.includes(eName) ||
-                       // specific fallback for RRB SO
-                       (cKey.includes('rrbso') && eName.includes('rrb'));
-              });
-              const linkTo = targetExam ? `/exams/${targetExam.id}` : `/exams`;
-              
+            {(examsData || []).map((exam: any) => {
+              const logo = exam.icon?.startsWith('/') || exam.icon?.startsWith('http') ? exam.icon : fallbackLogo(exam.name)
               return (
-              <Link key={cat.key} to={linkTo}
+              <Link key={exam.id} to={`/exams/${exam.id}`}
                 className="bg-white rounded-xl p-5 text-center hover:shadow-md hover:border-green-300 border border-transparent transition-all cursor-pointer"
                 style={{ backgroundColor: cardBg, borderColor: border }}>
                 <div className="flex justify-center items-center mb-2" style={{ height: '48px' }}>
-                  {cat.logo
-                    ? <img src={cat.logo} alt={cat.label} style={{ height: '44px', width: 'auto', maxWidth: '80px', objectFit: 'contain', borderRadius: '6px' }} />
-                    : <span className="text-3xl">{cat.emoji}</span>
+                  {logo
+                    ? <img src={logo} alt={exam.name} style={{ height: '44px', width: 'auto', maxWidth: '80px', objectFit: 'contain', borderRadius: '6px' }} />
+                    : <span className="text-3xl">{exam.icon || '🎓'}</span>
                   }
                 </div>
-                <div className="font-medium text-gray-700 text-sm" style={{ color: text }}>{cat.label}</div>
+                <div className="font-medium text-gray-700 text-sm" style={{ color: text }}>{exam.name}</div>
               </Link>
             )})}
           </div>
