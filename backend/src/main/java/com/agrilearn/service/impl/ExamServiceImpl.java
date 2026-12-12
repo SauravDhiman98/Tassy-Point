@@ -28,6 +28,7 @@ public class ExamServiceImpl implements ExamService {
     private final ChapterVideoRepository videoRepo;
     private final McqTestRepository testRepo;
     private final ExamSectionRepository sectionRepo;
+    private final McqAttemptRepository attemptRepo;
     private final MinioService minioService;
 
     @Value("${minio.bucket.documents}")
@@ -228,6 +229,7 @@ public class ExamServiceImpl implements ExamService {
         if (notes.getFileUrl() != null && !notes.getFileUrl().isBlank()) {
             minioService.deleteFile(documentsBucket, notes.getFileUrl());
         }
+        testRepo.findByNotesId(notesId).forEach(this::removeTest);
         notesRepo.delete(notes);
     }
 
@@ -247,18 +249,51 @@ public class ExamServiceImpl implements ExamService {
 
     @Override
     public void deleteChapter(Long chapterId) {
-        if (!chapterRepo.existsById(chapterId)) {
-            throw new ResourceNotFoundException("Chapter", chapterId);
-        }
-        chapterRepo.deleteById(chapterId);
+        SubjectChapter chapter = chapterRepo.findById(chapterId).orElseThrow(() -> new ResourceNotFoundException("Chapter", chapterId));
+        removeChapterContents(chapter);
+        chapterRepo.delete(chapter);
     }
 
     @Override
     public void deleteSubject(Long subjectId) {
-        if (!subjectRepo.existsById(subjectId)) {
-            throw new ResourceNotFoundException("Subject", subjectId);
+        ExamSubject subject = subjectRepo.findById(subjectId).orElseThrow(() -> new ResourceNotFoundException("Subject", subjectId));
+        removeSubjectContents(subject);
+        subjectRepo.delete(subject);
+    }
+
+    @Override
+    public void deleteExam(Long examId) {
+        Exam exam = examRepo.findById(examId).orElseThrow(() -> new ResourceNotFoundException("Exam", examId));
+        for (ExamSubject subject : subjectRepo.findByExamIdOrderByOrderIndexAsc(examId)) {
+            removeSubjectContents(subject);
+            subjectRepo.delete(subject);
         }
-        subjectRepo.deleteById(subjectId);
+        testRepo.findByExamIdOrderByCreatedAtDesc(examId).forEach(this::removeTest);
+        sectionRepo.deleteAll(sectionRepo.findByExamIdOrderByOrderIndex(examId));
+        examRepo.delete(exam);
+    }
+
+    private void removeSubjectContents(ExamSubject subject) {
+        for (SubjectChapter chapter : chapterRepo.findBySubjectIdOrderByOrderIndexAsc(subject.getId())) {
+            removeChapterContents(chapter);
+            chapterRepo.delete(chapter);
+        }
+    }
+
+    private void removeChapterContents(SubjectChapter chapter) {
+        Long id = chapter.getId();
+        testRepo.findByChapterIdOrderByCreatedAtDesc(id).forEach(this::removeTest);
+        for (ChapterNotes notes : notesRepo.findByChapterIdOrderByOrderIndexAsc(id)) {
+            deleteNotes(notes.getId());
+        }
+        videoRepo.deleteAll(videoRepo.findByChapterIdOrderByOrderIndexAsc(id));
+        chapterRepo.flush();
+    }
+
+    private void removeTest(McqTest test) {
+        attemptRepo.deleteByTestId(test.getId());
+        testRepo.delete(test);
+        testRepo.flush();
     }
 
     private String extractYoutubeId(String url) {
@@ -364,6 +399,6 @@ public class ExamServiceImpl implements ExamService {
     public void deleteMockTest(Long testId) {
         McqTest test = testRepo.findById(testId)
                 .orElseThrow(() -> new ResourceNotFoundException("MockTest", testId));
-        testRepo.delete(test);
+        removeTest(test);
     }
 }

@@ -153,6 +153,27 @@ public class ExamController {
         return ResponseEntity.ok(examService.updateExam(examId, req));
     }
 
+    @DeleteMapping("/admin/exams/{examId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteExam(@PathVariable Long examId) {
+        examService.deleteExam(examId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/admin/subjects/{subjectId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteSubject(@PathVariable Long subjectId) {
+        examService.deleteSubject(subjectId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/admin/chapters/{chapterId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteChapter(@PathVariable Long chapterId) {
+        examService.deleteChapter(chapterId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/admin/exams/{examId}/sections")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ExamDto.SectionResponse> createSection(

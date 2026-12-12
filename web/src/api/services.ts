@@ -137,6 +137,9 @@ export const examApi = {
     apiClient.post(`/admin/notes/${notesId}/generate-mcq?chapterId=${chapterId}&questionCount=${questionCount}`),
   deleteNotes: (id: number) => apiClient.delete(`/admin/notes/${id}`),
   deleteVideo: (id: number) => apiClient.delete(`/admin/videos/${id}`),
+  deleteExam: (id: number) => apiClient.delete(`/admin/exams/${id}`),
+  deleteSubject: (id: number) => apiClient.delete(`/admin/subjects/${id}`),
+  deleteChapter: (id: number) => apiClient.delete(`/admin/chapters/${id}`),
   // Sections
   createSection: (examId: number, data: any) => apiClient.post(`/admin/exams/${examId}/sections`, data),
   updateSection: (sectionId: number, data: any) => apiClient.put(`/admin/sections/${sectionId}`, data),

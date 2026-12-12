@@ -25,5 +25,6 @@ public interface ExamService {
     void deleteVideo(Long videoId);
     void deleteChapter(Long chapterId);
     void deleteSubject(Long subjectId);
+    void deleteExam(Long examId);
     void deleteMockTest(Long testId);
 }

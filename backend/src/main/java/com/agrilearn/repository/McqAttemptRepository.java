@@ -20,6 +20,7 @@ public interface McqAttemptRepository extends JpaRepository<McqAttempt, Long> {
     List<McqAttempt> findTop20ByTestIdOrderByNetScoreDescTimeTakenSecondsAsc(Long testId);
     long countByCompletedAtAfter(LocalDateTime completedAt);
     long countByUserId(Long userId);
+    void deleteByTestId(Long testId);
 
     @Query("""
             select coalesce(avg(case

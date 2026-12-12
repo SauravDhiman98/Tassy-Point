@@ -8,4 +8,5 @@ import java.util.List;
 public interface McqTestRepository extends JpaRepository<McqTest, Long> {
     List<McqTest> findByChapterIdOrderByCreatedAtDesc(Long chapterId);
     List<McqTest> findByExamIdOrderByCreatedAtDesc(Long examId);
+    List<McqTest> findByNotesId(Long notesId);
 }

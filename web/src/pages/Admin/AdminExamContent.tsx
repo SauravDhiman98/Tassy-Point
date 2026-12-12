@@ -280,8 +280,45 @@ export default function AdminExamContent() {
 
   const handleDeleteVideo = async (videoId: number) => {
     if (!confirm('Delete this video?')) return
-    await examApi.deleteVideo(videoId)
-    loadChapterContent(selectedChapter!)
+    try {
+      await examApi.deleteVideo(videoId)
+      loadChapterContent(selectedChapter!)
+    } catch (e: any) { flash('err', e?.response?.data?.message || 'Delete failed') }
+  }
+
+  const handleDeleteExam = async (exam: Exam) => {
+    if (!confirm(`Delete exam "${exam.name}" and ALL its subjects, chapters, notes, videos and tests? This cannot be undone.`)) return
+    try {
+      await examApi.deleteExam(exam.id)
+      setExams(prev => prev.filter(e => e.id !== exam.id))
+      if (selectedExam?.id === exam.id) {
+        setSelectedExam(null); setSubjects([]); setSelectedSubject(null); setChapters([])
+        setSelectedChapter(null); setNotes([]); setVideos([]); setMockTests([]); setSelectedMockTest(null); setSections([])
+      }
+      flash('ok', 'Exam deleted')
+    } catch (e: any) { flash('err', e?.response?.data?.message || 'Delete failed') }
+  }
+
+  const handleDeleteSubject = async (sub: Subject) => {
+    if (!confirm(`Delete subject "${sub.name}" and ALL its chapters, notes, videos and tests? This cannot be undone.`)) return
+    try {
+      await examApi.deleteSubject(sub.id)
+      setSubjects(prev => prev.filter(s => s.id !== sub.id))
+      if (selectedSubject?.id === sub.id) {
+        setSelectedSubject(null); setChapters([]); setSelectedChapter(null); setNotes([]); setVideos([])
+      }
+      flash('ok', 'Subject deleted')
+    } catch (e: any) { flash('err', e?.response?.data?.message || 'Delete failed') }
+  }
+
+  const handleDeleteChapter = async (ch: Chapter) => {
+    if (!confirm(`Delete chapter "${ch.title}" and ALL its notes, videos and tests? This cannot be undone.`)) return
+    try {
+      await examApi.deleteChapter(ch.id)
+      setChapters(prev => prev.filter(c => c.id !== ch.id))
+      if (selectedChapter?.id === ch.id) { setSelectedChapter(null); setNotes([]); setVideos([]) }
+      flash('ok', 'Chapter deleted')
+    } catch (e: any) { flash('err', e?.response?.data?.message || 'Delete failed') }
   }
 
   // Section management state
@@ -479,6 +516,10 @@ export default function AdminExamContent() {
               <img src={exam.icon} alt={exam.name} style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
               <span style={{ flex: 1, fontWeight: selectedExam?.id === exam.id ? '600' : '400' }}>{exam.name}</span>
               {selectedExam?.id === exam.id && <ChevronRight style={{ width: '14px', height: '14px', color: '#0369a1' }} />}
+              <button title="Delete exam" onClick={e => { e.stopPropagation(); handleDeleteExam(exam) }}
+                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#dc2626', padding: '2px' }}>
+                <Trash2 style={{ width: '14px', height: '14px' }} />
+              </button>
             </div>
           ))}
         </div>
@@ -503,6 +544,10 @@ export default function AdminExamContent() {
                 <span>{sub.icon || '📝'}</span>
                 <span style={{ flex: 1, fontWeight: selectedSubject?.id === sub.id ? '600' : '400' }}>{sub.name}</span>
                 {selectedSubject?.id === sub.id && <ChevronRight style={{ width: '14px', height: '14px', color: '#0369a1' }} />}
+                <button title="Delete subject" onClick={e => { e.stopPropagation(); handleDeleteSubject(sub) }}
+                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#dc2626', padding: '2px' }}>
+                  <Trash2 style={{ width: '14px', height: '14px' }} />
+                </button>
               </div>
             ))}
             {!loading && subjects.length === 0 && <p style={{ padding: '16px', fontSize: '13px', color: muted }}>No subjects yet. Add one!</p>}
@@ -585,6 +630,10 @@ export default function AdminExamContent() {
                 <span style={{ fontWeight: '700', fontSize: '12px', color: '#16a34a', minWidth: '22px' }}>{String(idx + 1).padStart(2, '0')}</span>
                 <span style={{ flex: 1, fontWeight: selectedChapter?.id === ch.id ? '600' : '400' }}>{ch.title}</span>
                 {selectedChapter?.id === ch.id && <ChevronRight style={{ width: '14px', height: '14px', color: '#0369a1' }} />}
+                <button title="Delete chapter" onClick={e => { e.stopPropagation(); handleDeleteChapter(ch) }}
+                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#dc2626', padding: '2px' }}>
+                  <Trash2 style={{ width: '14px', height: '14px' }} />
+                </button>
               </div>
             ))}
             {!loading && chapters.length === 0 && <p style={{ padding: '16px', fontSize: '13px', color: muted }}>No chapters yet. Add one!</p>}
