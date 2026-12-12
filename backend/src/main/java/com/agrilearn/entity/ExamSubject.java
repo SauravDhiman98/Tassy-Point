@@ -35,6 +35,7 @@ public class ExamSubject {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(length = 500)
     private String icon;
 
     @Column(nullable = false)

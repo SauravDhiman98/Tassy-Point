@@ -30,6 +30,7 @@ public class Exam {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(length = 500)
     private String icon;
 
     @Column(unique = true, nullable = false)
