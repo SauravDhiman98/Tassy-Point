@@ -7,6 +7,7 @@ import {
 import { courseApi, videoApi } from '../../api/services'
 import { useSelector } from 'react-redux'
 import type { RootState } from '../../store'
+import LogoSpinner from '../../components/LogoSpinner'
 
 interface Lesson {
   id: number
@@ -109,7 +110,7 @@ export default function LessonPage() {
 
   if (!course) return (
     <div className="flex items-center justify-center h-screen bg-gray-950">
-      <Loader2 className="w-10 h-10 text-green-500 animate-spin" />
+      <LogoSpinner size={64} dark />
     </div>
   )
 

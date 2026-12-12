@@ -17,6 +17,8 @@ public interface ExamService {
     ExamDto.SectionResponse updateSection(Long sectionId, ExamDto.CreateSectionRequest req);
     ExamDto.SubjectResponse createSubject(Long examId, ExamDto.CreateSubjectRequest req);
     ExamDto.ChapterResponse createChapter(Long subjectId, ExamDto.CreateChapterRequest req);
+    ExamDto.SubjectResponse updateSubject(Long subjectId, ExamDto.CreateSubjectRequest req);
+    ExamDto.ChapterResponse updateChapter(Long chapterId, ExamDto.CreateChapterRequest req);
     ExamDto.NotesResponse createNotes(Long chapterId, ExamDto.CreateNotesRequest req);
     ExamDto.NotesResponse updateNotes(Long notesId, ExamDto.CreateNotesRequest req);
     ExamDto.VideoResponse createVideo(Long chapterId, ExamDto.CreateVideoRequest req);

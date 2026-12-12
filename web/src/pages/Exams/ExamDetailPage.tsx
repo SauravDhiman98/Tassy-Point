@@ -4,8 +4,10 @@ import { Link, useParams } from 'react-router-dom'
 import { examApi } from '../../api/services'
 import { useTheme } from '../../context/ThemeContext'
 import { ChevronRight, ChevronLeft, ChevronDown, ChevronUp, Clock, FileQuestion } from 'lucide-react'
+import ExamInfoSections from './ExamInfoSections'
+import ExamPapersList from './ExamPapersList'
 
-type ExamTab = 'subjects' | 'mock-tests' | 'info'
+type ExamTab = 'subjects' | 'mock-tests' | 'info' | 'papers'
 
 export default function ExamDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -53,6 +55,8 @@ export default function ExamDetailPage() {
   const TABS: { key: ExamTab; label: string }[] = [
     { key: 'subjects', label: '📖 Subjects' },
     { key: 'mock-tests', label: '🎯 Mock Tests' },
+    { key: 'info', label: '📋 Exam Info' },
+    { key: 'papers', label: '🗂️ Previous Papers' },
   ]
 
   return (
@@ -190,6 +194,21 @@ export default function ExamDetailPage() {
                 </Link>
               ))}
             </div>
+          </div>
+        )}
+
+        {activeTab === 'info' && (
+          <div>
+            <h2 style={{ fontSize: '20px', fontWeight: '700', color: text, marginBottom: '16px' }}>📋 Exam Information</h2>
+            <ExamInfoSections examId={Number(id)} />
+          </div>
+        )}
+
+        {activeTab === 'papers' && (
+          <div>
+            <h2 style={{ fontSize: '20px', fontWeight: '700', color: text, marginBottom: '8px' }}>🗂️ Previous Year Papers</h2>
+            <p style={{ fontSize: '13px', color: muted, marginBottom: '20px' }}>Practice with past {exam?.name} question papers.</p>
+            <ExamPapersList examId={Number(id)} />
           </div>
         )}
 

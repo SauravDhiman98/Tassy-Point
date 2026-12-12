@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery } from 'react-query'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { examApi } from '../../api/services'
 import { useTheme } from '../../context/ThemeContext'
 import { ChevronLeft, ChevronDown, ChevronUp } from 'lucide-react'
@@ -8,7 +8,10 @@ import { ChevronLeft, ChevronDown, ChevronUp } from 'lucide-react'
 export default function ExamInfoPage() {
   const { isDark } = useTheme()
   const navigate = useNavigate()
-  const [selectedExamId, setSelectedExamId] = useState<number | null>(null)
+  const [searchParams] = useSearchParams()
+  const examParam = Number(searchParams.get('exam')) || null
+  const [selectedExamId, setSelectedExamId] = useState<number | null>(examParam)
+  useEffect(() => { if (examParam) setSelectedExamId(examParam) }, [examParam])
   const [expandedSection, setExpandedSection] = useState<number | null>(null)
 
   const { data: exams = [], isLoading } = useQuery('exams', examApi.getAll, {

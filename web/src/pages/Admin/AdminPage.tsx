@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import apiClient from '../../api/axios'
 import AdminExamContent from './AdminExamContent'
+import LogoSpinner from '../../components/LogoSpinner'
 import { useTheme } from '../../context/ThemeContext'
 
 // ── Types ─────────────────────────────────────────────────────────────────
@@ -255,7 +256,7 @@ export default function AdminPage() {
           </div>
 
           {loadingCourses && !courses && (
-            <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 text-gray-400 animate-spin" style={{ color: muted }} /></div>
+            <div className="flex justify-center py-20"><LogoSpinner size={56} dark={isDark} /></div>
           )}
 
           {coursesError && (

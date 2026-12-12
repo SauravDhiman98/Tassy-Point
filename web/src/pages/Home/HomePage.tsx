@@ -181,7 +181,7 @@ export default function HomePage() {
         <section style={{ background: '#194552' }} className="py-16">
           <div className="max-w-3xl mx-auto px-4 text-center">
             <h2 className="text-3xl font-bold text-white mb-4">
-              Welcome back, {user?.firstName}! 👋
+              Welcome back, Learner! 👋
             </h2>
             <p className="text-green-100 mb-8">Pick up where you left off or explore new exams</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">

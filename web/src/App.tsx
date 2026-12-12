@@ -39,24 +39,12 @@ import AboutPage from './pages/AboutPage'
 import SearchPage from './pages/SearchPage'
 import PricingPage from './pages/PricingPage'
 import ScrollToTop from './components/ScrollToTop'
+import LogoSpinner from './components/LogoSpinner'
 
 // Full-screen spinner shown while verifying the stored JWT against the backend.
 // Without this, PrivateRoute returned null → blank white screen during Railway cold starts.
 function SessionLoader() {
-  return (
-    <div style={{
-      position: 'fixed', inset: 0, display: 'flex', flexDirection: 'column',
-      alignItems: 'center', justifyContent: 'center', backgroundColor: '#f9fafb', zIndex: 9999,
-    }}>
-      <img src="/logo.png" alt="Tassy Point" style={{ width: 72, height: 72, borderRadius: 16, marginBottom: 20, objectFit: 'contain' }} />
-      <div style={{
-        width: 40, height: 40, border: '4px solid #e5e7eb',
-        borderTopColor: '#16a34a', borderRadius: '50%', animation: 'spin 0.8s linear infinite',
-      }} />
-      <p style={{ marginTop: 16, color: '#6b7280', fontSize: 14 }}>Loading your session…</p>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-    </div>
-  )
+  return <LogoSpinner fullScreen size={80} label="Loading your session…" />
 }
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {

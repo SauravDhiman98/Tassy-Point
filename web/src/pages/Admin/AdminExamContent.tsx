@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react'
-import { ChevronRight, Plus, Loader2, Trash2, Video, FileText, Brain, RefreshCw, Upload } from 'lucide-react'
+import { ChevronRight, Plus, Loader2, Trash2, Pencil, Video, FileText, Brain, RefreshCw, Upload } from 'lucide-react'
 import { examApi } from '../../api/services'
 import apiClient from '../../api/axios'
 import { useTheme } from '../../context/ThemeContext'
+import AdminExamPapers from './AdminExamPapers'
+import LogoSpinner from '../../components/LogoSpinner'
 
-interface Exam { id: number; name: string; icon: string; description: string }
+interface Exam { id: number; name: string; icon: string; description: string; slug?: string }
 interface Subject { id: number; name: string; description: string; icon: string; chapterCount: number }
-interface Chapter { id: number; title: string; notesCount: number; videosCount: number; testsCount: number }
+interface Chapter { id: number; title: string; description?: string; notesCount: number; videosCount: number; testsCount: number }
 interface Note { id: number; title: string; content: string; fileUrl?: string; fileType?: string; fileSize?: number }
 interface VideoItem { id: number; title: string; youtubeUrl: string }
 
@@ -68,6 +70,9 @@ export default function AdminExamContent() {
   const [bulkEntries, setBulkEntries] = useState<BulkEntry[]>([])
   const [bulkUploading, setBulkUploading] = useState(false)
   const [showAddExam, setShowAddExam] = useState(false)
+  const [editExamId, setEditExamId] = useState<number | null>(null)
+  const [editSubjectId, setEditSubjectId] = useState<number | null>(null)
+  const [editChapterId, setEditChapterId] = useState<number | null>(null)
   const [examForm, setExamForm] = useState({ name: '', description: '', icon: '', slug: '' })
   const [csvFile, setCsvFile] = useState<File | null>(null)
   const [csvTestTitle, setCsvTestTitle] = useState('')
@@ -174,24 +179,34 @@ export default function AdminExamContent() {
     if (!selectedExam) return
     setSaving(true)
     try {
-      await examApi.createSubject(selectedExam.id, subjectForm)
-      flash('ok', 'Subject added!')
-      setShowAddSubject(false)
+      if (editSubjectId) {
+        await examApi.updateSubject(editSubjectId, subjectForm)
+        flash('ok', 'Subject updated!')
+      } else {
+        await examApi.createSubject(selectedExam.id, subjectForm)
+        flash('ok', 'Subject added!')
+      }
+      setShowAddSubject(false); setEditSubjectId(null)
       setSubjectForm({ name: '', description: '', icon: '📝' })
       loadSubjects(selectedExam)
-    } catch { flash('err', 'Failed to add subject') } finally { setSaving(false) }
+    } catch { flash('err', 'Failed to save subject') } finally { setSaving(false) }
   }
 
   const handleAddChapter = async () => {
     if (!selectedSubject) return
     setSaving(true)
     try {
-      await examApi.createChapter(selectedSubject.id, chapterForm)
-      flash('ok', 'Chapter added!')
-      setShowAddChapter(false)
+      if (editChapterId) {
+        await examApi.updateChapter(editChapterId, chapterForm)
+        flash('ok', 'Chapter updated!')
+      } else {
+        await examApi.createChapter(selectedSubject.id, chapterForm)
+        flash('ok', 'Chapter added!')
+      }
+      setShowAddChapter(false); setEditChapterId(null)
       setChapterForm({ title: '', description: '' })
       loadChapters(selectedSubject)
-    } catch { flash('err', 'Failed to add chapter') } finally { setSaving(false) }
+    } catch { flash('err', 'Failed to save chapter') } finally { setSaving(false) }
   }
 
   const handleAddNote = async () => {
@@ -250,12 +265,18 @@ export default function AdminExamContent() {
     setSaving(true)
     try {
       const slug = examForm.slug.trim() || examForm.name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '')
-      await apiClient.post('/admin/exams', { ...examForm, slug })
-      flash('ok', 'Exam created!')
-      setShowAddExam(false)
+      if (editExamId) {
+        await examApi.updateExam(editExamId, { ...examForm, slug })
+        setSelectedExam(prev => prev && prev.id === editExamId ? { ...prev, name: examForm.name, description: examForm.description, icon: examForm.icon } : prev)
+        flash('ok', 'Exam updated!')
+      } else {
+        await apiClient.post('/admin/exams', { ...examForm, slug })
+        flash('ok', 'Exam created!')
+      }
+      setShowAddExam(false); setEditExamId(null)
       setExamForm({ name: '', description: '', icon: '', slug: '' })
       examApi.getAll().then(r => setExams(r.data)).catch(console.error)
-    } catch (e: any) { flash('err', e?.response?.data?.message || 'Failed to create exam') } finally { setSaving(false) }
+    } catch (e: any) { flash('err', e?.response?.data?.message || 'Failed to save exam') } finally { setSaving(false) }
   }
 
   const handleDocExamInfoUpload = async () => {
@@ -322,7 +343,7 @@ export default function AdminExamContent() {
   }
 
   // Section management state
-  const [adminTab, setAdminTab] = useState<'content' | 'sections'>('content')
+  const [adminTab, setAdminTab] = useState<'content' | 'sections' | 'papers'>('content')
   const [sections, setSections] = useState<any[]>([])
   const [showAddSection, setShowAddSection] = useState(false)
   const [editSection, setEditSection] = useState<any | null>(null)
@@ -485,7 +506,7 @@ export default function AdminExamContent() {
       {/* Admin sub-tabs */}
       {selectedExam && (
         <div style={{ display: 'flex', gap: '8px', marginBottom: '20px' }}>
-          {([['content', '📚 Subjects & Content'], ['sections', '📋 Exam Info Sections']] as const).map(([key, label]) => (
+          {([['content', '📚 Subjects & Content'], ['sections', '📋 Exam Info Sections'], ['papers', '🗂️ Previous Papers']] as const).map(([key, label]) => (
             <button key={key} onClick={() => setAdminTab(key)} style={{
               padding: '8px 18px', borderRadius: '8px', border: `1px solid ${border}`, cursor: 'pointer',
               fontWeight: '600', fontSize: '13px',
@@ -503,7 +524,7 @@ export default function AdminExamContent() {
         <div style={colStyle}>
           <div style={colHeader}>
             <span style={{ fontWeight: '700', fontSize: '14px', color: text }}>📚 Exams</span>
-            <button style={btnSm} onClick={() => { setExamForm({ name: '', description: '', icon: '', slug: '' }); setShowAddExam(true) }}>
+            <button style={btnSm} onClick={() => { setEditExamId(null); setExamForm({ name: '', description: '', icon: '', slug: '' }); setShowAddExam(true) }}>
               <Plus style={{ width: '13px', height: '13px' }} /> Add
             </button>
           </div>
@@ -516,6 +537,10 @@ export default function AdminExamContent() {
               <img src={exam.icon} alt={exam.name} style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
               <span style={{ flex: 1, fontWeight: selectedExam?.id === exam.id ? '600' : '400' }}>{exam.name}</span>
               {selectedExam?.id === exam.id && <ChevronRight style={{ width: '14px', height: '14px', color: '#0369a1' }} />}
+              <button title="Edit exam" onClick={e => { e.stopPropagation(); setEditExamId(exam.id); setExamForm({ name: exam.name, description: exam.description || '', icon: exam.icon || '', slug: exam.slug || '' }); setShowAddExam(true) }}
+                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: muted, padding: '2px' }}>
+                <Pencil style={{ width: '14px', height: '14px' }} />
+              </button>
               <button title="Delete exam" onClick={e => { e.stopPropagation(); handleDeleteExam(exam) }}
                 style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#dc2626', padding: '2px' }}>
                 <Trash2 style={{ width: '14px', height: '14px' }} />
@@ -528,12 +553,12 @@ export default function AdminExamContent() {
           <div style={colStyle}>
             <div style={colHeader}>
               <span style={{ fontWeight: '700', fontSize: '14px', color: text }}>📖 Subjects</span>
-              <button style={btnSm} onClick={() => setShowAddSubject(true)}>
+              <button style={btnSm} onClick={() => { setEditSubjectId(null); setSubjectForm({ name: '', description: '', icon: '📝' }); setShowAddSubject(true) }}>
                 <Plus style={{ width: '13px', height: '13px' }} /> Add
               </button>
             </div>
             {loading && !selectedSubject && (
-              <div style={{ padding: '20px', textAlign: 'center' }}><Loader2 style={{ width: '20px', height: '20px', animation: 'spin 1s linear infinite', margin: '0 auto', color: muted }} /></div>
+              <div style={{ padding: '20px', textAlign: 'center' }}><LogoSpinner size={40} dark={isDark} /></div>
             )}
             {subjects.map(sub => (
               <div
@@ -544,6 +569,10 @@ export default function AdminExamContent() {
                 <span>{sub.icon || '📝'}</span>
                 <span style={{ flex: 1, fontWeight: selectedSubject?.id === sub.id ? '600' : '400' }}>{sub.name}</span>
                 {selectedSubject?.id === sub.id && <ChevronRight style={{ width: '14px', height: '14px', color: '#0369a1' }} />}
+                <button title="Edit subject" onClick={e => { e.stopPropagation(); setEditSubjectId(sub.id); setSubjectForm({ name: sub.name, description: sub.description || '', icon: sub.icon || '📝' }); setShowAddSubject(true) }}
+                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: muted, padding: '2px' }}>
+                  <Pencil style={{ width: '14px', height: '14px' }} />
+                </button>
                 <button title="Delete subject" onClick={e => { e.stopPropagation(); handleDeleteSubject(sub) }}
                   style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#dc2626', padding: '2px' }}>
                   <Trash2 style={{ width: '14px', height: '14px' }} />
@@ -613,13 +642,13 @@ export default function AdminExamContent() {
                 <button style={{ ...btnSm, backgroundColor: '#0369a1', color: '#fff', border: 'none' }} onClick={() => { setBulkEntries([]); setShowBulkUpload(true) }}>
                   <Upload style={{ width: '13px', height: '13px' }} /> Bulk Upload
                 </button>
-                <button style={btnSm} onClick={() => setShowAddChapter(true)}>
+                <button style={btnSm} onClick={() => { setEditChapterId(null); setChapterForm({ title: '', description: '' }); setShowAddChapter(true) }}>
                   <Plus style={{ width: '13px', height: '13px' }} /> Add
                 </button>
               </div>
             </div>
             {loading && !selectedChapter && (
-              <div style={{ padding: '20px', textAlign: 'center' }}><Loader2 style={{ width: '20px', height: '20px', animation: 'spin 1s linear infinite', margin: '0 auto', color: muted }} /></div>
+              <div style={{ padding: '20px', textAlign: 'center' }}><LogoSpinner size={40} dark={isDark} /></div>
             )}
             {chapters.map((ch, idx) => (
               <div
@@ -630,6 +659,10 @@ export default function AdminExamContent() {
                 <span style={{ fontWeight: '700', fontSize: '12px', color: '#16a34a', minWidth: '22px' }}>{String(idx + 1).padStart(2, '0')}</span>
                 <span style={{ flex: 1, fontWeight: selectedChapter?.id === ch.id ? '600' : '400' }}>{ch.title}</span>
                 {selectedChapter?.id === ch.id && <ChevronRight style={{ width: '14px', height: '14px', color: '#0369a1' }} />}
+                <button title="Edit chapter" onClick={e => { e.stopPropagation(); setEditChapterId(ch.id); setChapterForm({ title: ch.title, description: ch.description || '' }); setShowAddChapter(true) }}
+                  style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: muted, padding: '2px' }}>
+                  <Pencil style={{ width: '14px', height: '14px' }} />
+                </button>
                 <button title="Delete chapter" onClick={e => { e.stopPropagation(); handleDeleteChapter(ch) }}
                   style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#dc2626', padding: '2px' }}>
                   <Trash2 style={{ width: '14px', height: '14px' }} />
@@ -737,6 +770,11 @@ export default function AdminExamContent() {
       )}
       </> )} {/* end adminTab content */}
 
+      {/* === Previous Papers Panel === */}
+      {selectedExam && adminTab === 'papers' && (
+        <AdminExamPapers examId={selectedExam.id} examName={selectedExam.name} isDark={isDark} />
+      )}
+
       {/* === Exam Info Sections Panel === */}
       {selectedExam && adminTab === 'sections' && (
         <div style={{ backgroundColor: cardBg, borderRadius: '12px', border: `1px solid ${border}`, overflow: 'hidden' }}>
@@ -836,7 +874,7 @@ export default function AdminExamContent() {
         </Modal>
       )}
       {showAddSubject && (
-        <Modal title={`Add Subject to ${selectedExam?.name}`} onClose={() => setShowAddSubject(false)} cardBg={cardBg} border={border} text={text} muted={muted}>
+        <Modal title={editSubjectId ? 'Edit Subject' : `Add Subject to ${selectedExam?.name}`} onClose={() => { setShowAddSubject(false); setEditSubjectId(null) }} cardBg={cardBg} border={border} text={text} muted={muted}>
           <Field label="Subject Name *" muted={muted}>
             <input style={inputStyle} value={subjectForm.name} onChange={e => setSubjectForm(p => ({ ...p, name: e.target.value }))} placeholder="e.g. History, Geography, Polity" />
           </Field>
@@ -847,7 +885,7 @@ export default function AdminExamContent() {
             <input style={{ ...inputStyle, width: '80px' }} value={subjectForm.icon} onChange={e => setSubjectForm(p => ({ ...p, icon: e.target.value }))} />
           </Field>
           <button style={btnPrimary} onClick={handleAddSubject} disabled={!subjectForm.name || saving}>
-            {saving ? 'Saving...' : '+ Add Subject'}
+            {saving ? 'Saving...' : editSubjectId ? '💾 Save Changes' : '+ Add Subject'}
           </button>
         </Modal>
       )}
@@ -901,7 +939,7 @@ export default function AdminExamContent() {
       )}
 
       {showAddChapter && (
-        <Modal title={`Add Chapter to ${selectedSubject?.name}`} onClose={() => setShowAddChapter(false)} cardBg={cardBg} border={border} text={text} muted={muted}>
+        <Modal title={editChapterId ? 'Edit Chapter' : `Add Chapter to ${selectedSubject?.name}`} onClose={() => { setShowAddChapter(false); setEditChapterId(null) }} cardBg={cardBg} border={border} text={text} muted={muted}>
           <Field label="Chapter Title *" muted={muted}>
             <input style={inputStyle} value={chapterForm.title} onChange={e => setChapterForm(p => ({ ...p, title: e.target.value }))} placeholder="e.g. The Mughal Empire, Chapter 3..." />
           </Field>
@@ -909,7 +947,7 @@ export default function AdminExamContent() {
             <textarea style={{ ...inputStyle, minHeight: '70px', resize: 'vertical' }} value={chapterForm.description} onChange={e => setChapterForm(p => ({ ...p, description: e.target.value }))} placeholder="Optional description..." />
           </Field>
           <button style={btnPrimary} onClick={handleAddChapter} disabled={!chapterForm.title || saving}>
-            {saving ? 'Saving...' : '+ Add Chapter'}
+            {saving ? 'Saving...' : editChapterId ? '💾 Save Changes' : '+ Add Chapter'}
           </button>
         </Modal>
       )}
@@ -1063,7 +1101,7 @@ export default function AdminExamContent() {
 
       {/* === Add Exam Modal === */}
       {showAddExam && (
-        <Modal title="Add New Exam" onClose={() => setShowAddExam(false)} cardBg={cardBg} border={border} text={text} muted={muted}>
+        <Modal title={editExamId ? 'Edit Exam' : 'Add New Exam'} onClose={() => { setShowAddExam(false); setEditExamId(null) }} cardBg={cardBg} border={border} text={text} muted={muted}>
           <Field label="Exam Name *" muted={muted}>
             <input style={inputStyle} value={examForm.name} onChange={e => setExamForm(p => ({ ...p, name: e.target.value }))} placeholder="e.g. IBPS AFO 2026" />
           </Field>
@@ -1077,7 +1115,7 @@ export default function AdminExamContent() {
             <input style={inputStyle} value={examForm.slug} onChange={e => setExamForm(p => ({ ...p, slug: e.target.value }))} placeholder="e.g. ibps-afo-2026" />
           </Field>
           <button style={btnPrimary} onClick={handleAddExam} disabled={!examForm.name.trim() || saving}>
-            {saving ? 'Creating...' : '✅ Create Exam'}
+            {saving ? 'Saving...' : editExamId ? '💾 Save Changes' : '✅ Create Exam'}
           </button>
         </Modal>
       )}

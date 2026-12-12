@@ -39,7 +39,7 @@ export default function DashboardPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-8" style={{ backgroundColor: bg, minHeight: '100vh', color: text }}>
       <div className="mb-8">
-        <h1 className="text-2xl font-bold" style={{ color: text }}>Welcome back, {user?.firstName}! 👋</h1>
+        <h1 className="text-2xl font-bold" style={{ color: text }}>Welcome back, Learner! 👋</h1>
         <p style={{ color: muted }}>Track your learning streak, recent mock tests, and course progress in one place.</p>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">

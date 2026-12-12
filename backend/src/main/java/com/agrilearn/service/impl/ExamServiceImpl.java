@@ -29,6 +29,7 @@ public class ExamServiceImpl implements ExamService {
     private final McqTestRepository testRepo;
     private final ExamSectionRepository sectionRepo;
     private final McqAttemptRepository attemptRepo;
+    private final ExamPaperRepository paperRepo;
     private final MinioService minioService;
 
     @Value("${minio.bucket.documents}")
@@ -189,6 +190,23 @@ public class ExamServiceImpl implements ExamService {
     }
 
     @Override
+    public ExamDto.SubjectResponse updateSubject(Long subjectId, ExamDto.CreateSubjectRequest req) {
+        ExamSubject subject = subjectRepo.findById(subjectId).orElseThrow(() -> new ResourceNotFoundException("Subject", subjectId));
+        if (req.getName() != null && !req.getName().isBlank()) subject.setName(req.getName());
+        if (req.getDescription() != null) subject.setDescription(req.getDescription());
+        if (req.getIcon() != null) subject.setIcon(req.getIcon());
+        return toSubjectResponse(subjectRepo.save(subject));
+    }
+
+    @Override
+    public ExamDto.ChapterResponse updateChapter(Long chapterId, ExamDto.CreateChapterRequest req) {
+        SubjectChapter chapter = chapterRepo.findById(chapterId).orElseThrow(() -> new ResourceNotFoundException("Chapter", chapterId));
+        if (req.getTitle() != null && !req.getTitle().isBlank()) chapter.setTitle(req.getTitle());
+        if (req.getDescription() != null) chapter.setDescription(req.getDescription());
+        return toChapterResponse(chapterRepo.save(chapter));
+    }
+
+    @Override
     public ExamDto.NotesResponse createNotes(Long chapterId, ExamDto.CreateNotesRequest req) {
         SubjectChapter chapter = chapterRepo.findById(chapterId).orElseThrow(() -> new ResourceNotFoundException("Chapter", chapterId));
         ChapterNotes notes = ChapterNotes.builder()
@@ -269,6 +287,8 @@ public class ExamServiceImpl implements ExamService {
             subjectRepo.delete(subject);
         }
         testRepo.findByExamIdOrderByCreatedAtDesc(examId).forEach(this::removeTest);
+        paperRepo.findByExamIdOrderByExamYearDescCreatedAtDesc(examId).forEach(p -> minioService.deleteFile(documentsBucket, p.getFileUrl()));
+        paperRepo.deleteAll(paperRepo.findByExamIdOrderByExamYearDescCreatedAtDesc(examId));
         sectionRepo.deleteAll(sectionRepo.findByExamIdOrderByOrderIndex(examId));
         examRepo.delete(exam);
     }

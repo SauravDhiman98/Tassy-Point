@@ -106,6 +106,12 @@ export const marketplaceApi = {
     apiClient.get(`/marketplace/orders/${orderNumber}`),
 }
 
+export const examPaperViewUrl = (id: number) => {
+  const base = apiClient.defaults.baseURL || ''
+  const token = localStorage.getItem('accessToken')
+  return `${base}/papers/${id}/view${token ? `?token=${encodeURIComponent(token)}` : ''}`
+}
+
 export const examApi = {
   getAll: () => apiClient.get('/exams'),
   getById: (id: number) => apiClient.get(`/exams/${id}`),
@@ -122,8 +128,15 @@ export const examApi = {
   // Mock Tests
   getMockTests: (examId: number) => apiClient.get(`/exams/${examId}/mock-tests`),
 
+  // Previous year papers
+  getPapers: (examId: number) => apiClient.get(`/exams/${examId}/papers`),
+  uploadPaper: (examId: number, formData: FormData) => apiClient.post(`/admin/exams/${examId}/papers`, formData),
+  deletePaper: (id: number) => apiClient.delete(`/admin/papers/${id}`),
   // Admin
   createExam: (data: any) => apiClient.post('/admin/exams', data),
+  updateExam: (id: number, data: any) => apiClient.put(`/admin/exams/${id}`, data),
+  updateSubject: (id: number, data: any) => apiClient.put(`/admin/subjects/${id}`, data),
+  updateChapter: (id: number, data: any) => apiClient.put(`/admin/chapters/${id}`, data),
   createSubject: (examId: number, data: any) => apiClient.post(`/admin/exams/${examId}/subjects`, data),
   createChapter: (subjectId: number, data: any) => apiClient.post(`/admin/subjects/${subjectId}/chapters`, data),
   createNotes: (chapterId: number, data: any) => apiClient.post(`/admin/chapters/${chapterId}/notes`, data),

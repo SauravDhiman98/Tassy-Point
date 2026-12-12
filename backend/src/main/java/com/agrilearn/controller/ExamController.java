@@ -211,6 +211,20 @@ public class ExamController {
         return ResponseEntity.ok(examService.createChapter(subjectId, req));
     }
 
+    @PutMapping("/admin/subjects/{subjectId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ExamDto.SubjectResponse> updateSubject(
+            @PathVariable Long subjectId, @RequestBody ExamDto.CreateSubjectRequest req) {
+        return ResponseEntity.ok(examService.updateSubject(subjectId, req));
+    }
+
+    @PutMapping("/admin/chapters/{chapterId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ExamDto.ChapterResponse> updateChapter(
+            @PathVariable Long chapterId, @RequestBody ExamDto.CreateChapterRequest req) {
+        return ResponseEntity.ok(examService.updateChapter(chapterId, req));
+    }
+
     @PostMapping("/admin/chapters/{chapterId}/notes")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ExamDto.NotesResponse> createNotes(

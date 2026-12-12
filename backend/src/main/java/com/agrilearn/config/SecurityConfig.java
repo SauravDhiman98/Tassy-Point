@@ -55,7 +55,9 @@ public class SecurityConfig {
         // Security doesn't block before CORS headers are applied (fixes 403 on mobile)
         // Note: context-path is /api/v1, so Security sees the full path
         "/notes/*/view",
-        "/api/v1/notes/*/view"
+        "/api/v1/notes/*/view",
+        "/papers/*/view",
+        "/api/v1/papers/*/view"
     };
 
     @Bean
@@ -82,7 +84,7 @@ public class SecurityConfig {
                                 "/profile", "/forum/**", "/marketplace/**",
                                 "/live-classes", "/mcq-tests/**", "/instructor/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/courses/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/exams/*/sections").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/exams/*/sections", "/exams/*/papers").permitAll()
                         .requestMatchers("/exams/**", "/subjects/**", "/exam-chapters/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
