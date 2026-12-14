@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { isImageIcon } from '../../utils/icon'
 import { useQuery } from 'react-query'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { examApi } from '../../api/services'
@@ -74,7 +75,7 @@ export default function ExamInfoPage() {
                     border: `2px solid ${selectedExamId === exam.id ? '#194552' : border}`,
                   }}
                 >
-                  {exam.icon && <img src={exam.icon} alt="" style={{ width: '20px', height: '20px', objectFit: 'contain', marginRight: '6px', display: 'inline-block', verticalAlign: 'middle' }} onError={(e: any) => { e.target.style.display = 'none' }} />}
+                  {isImageIcon(exam.icon) && <img src={exam.icon} alt="" style={{ width: '20px', height: '20px', objectFit: 'contain', marginRight: '6px', display: 'inline-block', verticalAlign: 'middle' }} onError={(e: any) => { e.target.style.display = 'none' }} />}
                   {exam.name}
                 </button>
               ))}

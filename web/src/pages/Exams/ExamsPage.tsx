@@ -1,4 +1,5 @@
 import { useQuery } from 'react-query'
+import { isImageIcon } from '../../utils/icon'
 import { Link } from 'react-router-dom'
 import { examApi } from '../../api/services'
 import { useTheme } from '../../context/ThemeContext'
@@ -56,7 +57,7 @@ export default function ExamsPage() {
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: '28px', flexShrink: 0, overflow: 'hidden',
                   }}>
-                    {exam.icon?.startsWith('/')
+                    {isImageIcon(exam.icon)
                       ? <img src={exam.icon} alt={exam.name} style={{ width: '52px', height: '52px', objectFit: 'contain', borderRadius: '10px' }} />
                       : exam.icon
                     }

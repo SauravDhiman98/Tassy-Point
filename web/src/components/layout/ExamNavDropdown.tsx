@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { isImageIcon } from '../../utils/icon'
 import { Link } from 'react-router-dom'
 import { useQuery } from 'react-query'
 import { ChevronDown } from 'lucide-react'
@@ -60,7 +61,9 @@ export default function ExamNavDropdown({ label, to, examLink, isActive, isDark,
           onMouseLeave={e => (e.currentTarget.style.backgroundColor = 'transparent')}
           style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '9px 14px', fontSize: '14px', color: text, textDecoration: 'none', animation: `navItemIn .25s ease ${Math.min(i, 12) * 35}ms both` }}
         >
-          {exam.icon && <img src={exam.icon} alt="" style={{ width: '22px', height: '22px', objectFit: 'contain', flexShrink: 0 }} />}
+          {isImageIcon(exam.icon)
+            ? <img src={exam.icon} alt="" style={{ width: '22px', height: '22px', objectFit: 'contain', flexShrink: 0 }} />
+            : exam.icon && <span style={{ width: '22px', textAlign: 'center', flexShrink: 0 }}>{exam.icon}</span>}
           <span style={{ flex: 1 }}>{exam.name}</span>
         </Link>
       ))

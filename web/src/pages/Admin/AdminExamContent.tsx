@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { isImageIcon } from '../../utils/icon'
 import { ChevronRight, Plus, Loader2, Trash2, Pencil, Video, FileText, Brain, RefreshCw, Upload } from 'lucide-react'
 import { examApi } from '../../api/services'
 import apiClient from '../../api/axios'
@@ -534,7 +535,9 @@ export default function AdminExamContent() {
               onClick={() => loadSubjectsAndSections(exam)}
               style={{ ...itemRow, backgroundColor: selectedExam?.id === exam.id ? (isDark ? '#374151' : '#e0f2fe') : 'transparent' }}
             >
-              <img src={exam.icon} alt={exam.name} style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+              {isImageIcon(exam.icon)
+                ? <img src={exam.icon} alt={exam.name} style={{ width: '24px', height: '24px', objectFit: 'contain' }} />
+                : <span style={{ width: '24px', textAlign: 'center' }}>{exam.icon}</span>}
               <span style={{ flex: 1, fontWeight: selectedExam?.id === exam.id ? '600' : '400' }}>{exam.name}</span>
               {selectedExam?.id === exam.id && <ChevronRight style={{ width: '14px', height: '14px', color: '#0369a1' }} />}
               <button title="Edit exam" onClick={e => { e.stopPropagation(); setEditExamId(exam.id); setExamForm({ name: exam.name, description: exam.description || '', icon: exam.icon || '', slug: exam.slug || '' }); setShowAddExam(true) }}

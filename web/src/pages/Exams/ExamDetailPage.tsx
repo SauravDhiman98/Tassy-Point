@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isImageIcon } from '../../utils/icon'
 import { useQuery } from 'react-query'
 import { Link, useParams } from 'react-router-dom'
 import { examApi } from '../../api/services'
@@ -69,7 +70,7 @@ export default function ExamDetailPage() {
           </Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
             <div style={{ width: '64px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              {exam?.icon?.startsWith('/')
+              {isImageIcon(exam?.icon)
                 ? <img src={exam.icon} alt={exam.name} style={{ width: '60px', height: '60px', objectFit: 'contain', borderRadius: '10px', backgroundColor: '#fff' }} />
                 : <span style={{ fontSize: '48px' }}>{exam?.icon}</span>
               }
@@ -122,7 +123,9 @@ export default function ExamDetailPage() {
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       fontSize: '22px', flexShrink: 0,
                     }}>
-                      {subject.icon || '📝'}
+                      {isImageIcon(subject.icon)
+                        ? <img src={subject.icon} alt={subject.name} style={{ width: '32px', height: '32px', objectFit: 'contain' }} />
+                        : (subject.icon || '📝')}
                     </div>
                     <div style={{ flex: 1 }}>
                       <h3 style={{ fontSize: '16px', fontWeight: '600', color: text, marginBottom: '4px' }}>{subject.name}</h3>

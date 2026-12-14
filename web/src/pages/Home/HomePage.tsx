@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { isImageIcon } from '../../utils/icon'
 import { Link } from 'react-router-dom'
 import { useQuery } from 'react-query'
 import { useSelector } from 'react-redux'
@@ -106,7 +107,7 @@ export default function HomePage() {
           <h2 className="text-2xl font-bold text-gray-900 mb-8 text-center" style={{ color: text }}>Explore by Exam</h2>
           <div className="flex flex-wrap justify-center gap-4">
             {(examsData || []).map((exam: any) => {
-              const logo = exam.icon?.startsWith('/') || exam.icon?.startsWith('http') ? exam.icon : fallbackLogo(exam.name)
+              const logo = isImageIcon(exam.icon) ? exam.icon : fallbackLogo(exam.name)
               return (
               <Link key={exam.id} to={`/exams/${exam.id}`}
                 className="bg-white rounded-xl p-5 text-center hover:shadow-md hover:border-green-300 border border-transparent transition-all cursor-pointer flex flex-col justify-center w-[calc(50%-0.5rem)] sm:w-[calc(33.333%-0.7rem)] lg:w-[calc(16.666%-0.84rem)] min-h-[130px]"
